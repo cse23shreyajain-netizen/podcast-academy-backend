@@ -4,14 +4,29 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const morgan = require("morgan");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const bootstrapConfig = require("./config/bootstrapAdmin");
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+if (process.env.NODE_ENV === "development") {
+  app.use(
+    morgan("dev", {
+      skip: (req) =>
+        req.path === "/api/bootstrap" ||
+        req.path.startsWith("/api/bootstrap/"),
+    })
+  );
+}
+
+if (bootstrapConfig) {
+  app.use("/api/bootstrap/admin", require("./routes/bootstrapRoutes"));
+}
+
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
-if (process.env.NODE_ENV === "development") app.use(morgan("dev"));
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "API is running" });
