@@ -18,6 +18,13 @@ const passwordRules = [
     .matches(/\d/).withMessage("Password needs a number"),
 ];
 
+const accountDeletionRules = [
+  body("currentPassword").isString().notEmpty().withMessage("Current password required"),
+  body("confirmation")
+    .custom((value) => value === "DELETE")
+    .withMessage("Type DELETE to confirm account deletion"),
+];
+
 const userStatusRules = [
   body("status").isIn(["active", "inactive"]).withMessage("Status must be active or inactive"),
 ];
@@ -37,6 +44,6 @@ const instructorUpdateRules = [
 ];
 
 module.exports = {
-  enrollRules, progressRules, profileRules, passwordRules,
+  enrollRules, progressRules, profileRules, passwordRules, accountDeletionRules,
   userStatusRules, instructorCreateRules, instructorUpdateRules,
 };

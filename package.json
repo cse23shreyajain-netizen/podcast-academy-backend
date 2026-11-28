@@ -8,7 +8,7 @@
   "start": "node server.js",
   "seed": "node src/seeds/seed.js",
   "seed:courses": "node src/seeds/seedCourses.js",
-  "test": "node --test src/seeds/seedCourses.test.js src/utils/token.test.js src/app.test.js",
+  "test": "node --test src/seeds/seedCourses.test.js src/utils/token.test.js src/app.test.js src/controllers/userController.test.js",
   "test:integration": "node --test src/seeds/catalogFlow.integration.test.js"
 },
   "keywords": [],
