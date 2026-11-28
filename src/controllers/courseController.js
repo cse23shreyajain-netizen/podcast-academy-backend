@@ -9,7 +9,8 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Sirf yeh fields body se lete hain (mass-assignment se bachne ke liye)
 const pickCourseFields = (body) => {
   const fields = ["title", "shortDescription", "description", "image", "category",
-    "level", "duration", "learningOutcomes", "curriculumOverview", "status"];
+    "level", "duration", "learningOutcomes", "curriculumOverview", "modules",
+    "finalAssessment", "practicalProject", "status"];
   const data = {};
   fields.forEach((f) => { if (body[f] !== undefined) data[f] = body[f]; });
   return data;
@@ -42,6 +43,7 @@ const listHandler = (publicOnly) =>
 
     const [courses, total] = await Promise.all([
       Course.find(filter)
+        .select("-modules -finalAssessment -practicalProject")
         .populate("category", "name slug")
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
@@ -62,7 +64,16 @@ exports.getCourseBySlug = asyncHandler(async (req, res) => {
   const course = await Course.findOne({ slug: req.params.slug, status: "published" })
     .populate("category", "name slug");
   if (!course) throw new AppError("Course not found", 404);
-  res.json({ success: true, data: { course } });
+  const publicCourse = course.toObject();
+  publicCourse.modules = publicCourse.modules.map(({ id, title, description, lessons }) => ({
+    id,
+    title,
+    description,
+    lessons: lessons.map(({ id: lessonId, title: lessonTitle }) => ({ id: lessonId, title: lessonTitle })),
+  }));
+  delete publicCourse.finalAssessment;
+  delete publicCourse.practicalProject;
+  res.json({ success: true, data: { course: publicCourse } });
 });
 
 // ---------- Admin ----------
@@ -93,6 +104,19 @@ exports.updateCourse = asyncHandler(async (req, res) => {
 
   Object.assign(course, data);
   await course.save(); // save() se slug hook chalta hai
+  res.json({ success: true, data: { course } });
+});
+
+exports.updateCourseContent = asyncHandler(async (req, res) => {
+  const course = await Course.findById(req.params.id);
+  if (!course) throw new AppError("Course not found", 404);
+
+  course.modules = req.body.modules;
+  course.finalAssessment = req.body.finalAssessment;
+  course.practicalProject = req.body.practicalProject;
+  course.curriculumOverview = req.body.modules.map(({ title, description }) => ({ title, description }));
+  await course.save();
+
   res.json({ success: true, data: { course } });
 });
 

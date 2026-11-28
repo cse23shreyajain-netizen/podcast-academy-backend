@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const { protect, authorize } = require("../middleware/auth");
 const validate = require("../validators/validate");
-const { mongoId, categoryRules, courseRules, statusRules } = require("../validators/catalogValidator");
+const { mongoId, categoryRules, courseRules, statusRules, courseContentRules } = require("../validators/catalogValidator");
 const course = require("../controllers/courseController");
 const category = require("../controllers/categoryController");
 const admin = require("../controllers/adminController");
@@ -15,6 +15,7 @@ router.get("/courses", course.getAdminCourses);
 router.get("/courses/:id", mongoId, validate, course.getAdminCourseById);
 router.post("/courses", courseRules, validate, course.createCourse);
 router.put("/courses/:id", mongoId, courseRules, validate, course.updateCourse);
+router.put("/courses/:id/content", mongoId, courseContentRules, validate, course.updateCourseContent);
 router.patch("/courses/:id/status", mongoId, statusRules, validate, course.updateCourseStatus);
 router.delete("/courses/:id", mongoId, validate, course.deleteCourse);
 
