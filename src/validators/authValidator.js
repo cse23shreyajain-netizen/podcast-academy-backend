@@ -16,4 +16,19 @@ const loginRules = [
   body("password").notEmpty().withMessage("Password required"),
 ];
 
-module.exports = { registerRules, loginRules };
+const forgotPasswordRules = [
+  body("email").trim().isEmail().withMessage("Valid email required").normalizeEmail(),
+];
+
+const resetPasswordRules = [
+  body("email").trim().isEmail().withMessage("Valid email required").normalizeEmail(),
+  body("code").isString().matches(/^\d{6}$/).withMessage("Enter the 6-digit reset code"),
+  body("newPassword")
+    .isLength({ min: 8 }).withMessage("Password must be at least 8 characters")
+    .matches(/[A-Za-z]/).withMessage("Password needs a letter")
+    .matches(/\d/).withMessage("Password needs a number")
+    .custom((value) => Buffer.byteLength(value, "utf8") <= 72)
+    .withMessage("Password must be no more than 72 UTF-8 bytes"),
+];
+
+module.exports = { registerRules, loginRules, forgotPasswordRules, resetPasswordRules };

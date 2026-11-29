@@ -3,14 +3,17 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
-  "dev": "nodemon server.js",
-  "start": "node server.js",
-  "seed": "node src/seeds/seed.js",
-  "seed:courses": "node src/seeds/seedCourses.js",
-  "test": "node --test src/seeds/seedCourses.test.js src/utils/token.test.js src/app.test.js src/controllers/userController.test.js",
-  "test:integration": "node --test src/seeds/catalogFlow.integration.test.js"
-},
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "seed": "node src/seeds/seed.js",
+    "seed:courses": "node src/seeds/seedCourses.js",
+    "test": "node --test src/seeds/seedCourses.test.js src/utils/token.test.js src/app.test.js src/controllers/userController.test.js src/controllers/authController.test.js",
+    "test:integration": "node --test src/seeds/catalogFlow.integration.test.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -26,7 +29,8 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.1",
-    "morgan": "^1.12.1"
+    "morgan": "^1.12.1",
+    "nodemailer": "^10.6.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

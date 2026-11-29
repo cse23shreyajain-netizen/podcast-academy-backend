@@ -33,4 +33,22 @@ test("CORS permits the configured Vercel origin with credentials", async (t) => 
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
   assert.equal(response.headers.get("access-control-allow-credentials"), "true");
+
+  const invalidResetRequest = await fetch(`http://127.0.0.1:${port}/api/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "not-an-email" }),
+  });
+  assert.equal(invalidResetRequest.status, 400);
+
+  const invalidReset = await fetch(`http://127.0.0.1:${port}/api/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: "student@example.com",
+      code: "123",
+      newPassword: "updated123",
+    }),
+  });
+  assert.equal(invalidReset.status, 400);
 });
